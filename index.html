@@ -1131,7 +1131,7 @@ html,body{overscroll-behavior:none;position:fixed;inset:0;width:100%}
 .xgPt{position:absolute;width:12cqw;pointer-events:none;z-index:6;animation:xgPt .8s ease-in-out infinite alternate;filter:drop-shadow(0 .6cqw .8cqw #0008)}
 @keyframes xgPt{from{transform:translate(0,0)}to{transform:translate(-1.6cqw,-1.6cqw)}}
 #xgBan .xgPt{right:-9cqw;bottom:-8cqw}
-#xgTree{position:absolute;right:1cqw;top:104cqw;width:15cqw;z-index:1;pointer-events:none;filter:drop-shadow(0 1cqw 1.5cqw #0009)}
+#xgTree{position:absolute;left:50%;transform:translateX(-50%);top:47cqw;width:38cqw;pointer-events:none;filter:drop-shadow(0 1cqw 1.5cqw #0009)}
 #xg .body{text-align:center;padding-bottom:6cqw}
 .xgTop{width:78cqw;display:block;margin:1cqw auto 0;filter:drop-shadow(0 1.4cqw 2cqw #0009)}
 .xgTop.ny{width:58cqw}
@@ -3571,7 +3571,7 @@ function refreshXgHome(){const H=$('home');if(!H)return;let b=$('xgBan');const g
   if(!g){if(b)b.remove();}else{if(!b){b=document.createElement('div');b.id='xgBan';H.appendChild(b);b.onclick=e=>{e.stopPropagation();sfx('tap');openXg(xgCur().k);};}
     const nw=S.xgSeen!==today();b.innerHTML=`<img src="img/${g.ban}.webp?v=1" alt="${g.n}"><div class="nw">期間限定</div>${nw?'<img class="xgPt" src="img/xg_point.webp?v=1" alt="">':''}`;}
   let t=$('xgTree');const [m,dd]=xgMD();
-  if(m===12&&dd>=11){if(!t){t=document.createElement('img');t.id='xgTree';t.src='img/xg_tree.webp?v=1';t.alt='';H.appendChild(t);}}else if(t)t.remove();}
+  if(m===12&&dd>=11){if(!t){t=document.createElement('img');t.id='xgTree';t.src='img/xg_tree.webp?v=1';t.alt='';H.insertBefore(t,$('hCat'));}}else if(t)t.remove();}
 // お年玉（1/1〜1/3、1日1回）
 let xgOtoBusy=false;
 async function xgOto(){if(xgOtoBusy||cur!=='home')return;const [m,d]=xgMD();if(!(m===1&&d<=3))return;if(S.xgOto===today())return;
