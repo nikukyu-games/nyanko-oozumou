@@ -1164,6 +1164,20 @@ html,body{overscroll-behavior:none;position:fixed;inset:0;width:100%}
 #xgOv .res{margin-top:3cqw;background:#fff8e6;color:#5a2a10;border-radius:3cqw;padding:2.4cqw 5cqw;font-weight:900;font-size:4.4cqw;text-align:center;line-height:1.6;font-family:sans-serif;animation:npPop .4s both}
 #xgOv .kit{width:30cqw;margin-top:2cqw}
 .xgZ .cell .lim{position:absolute;left:0;right:0;bottom:-.4cqw;font-size:2.2cqw;color:#ff9cd8;font-weight:900}
+
+/* 立ち合いカットイン */
+#tCut{position:absolute;inset:0;z-index:16;display:none;align-items:center;justify-content:center;background:rgba(12,4,20,.6);cursor:pointer;overflow:hidden}
+#tCut.on{display:flex}
+#tCut .tcBand{position:relative;width:100%;height:80cqw;clip-path:polygon(0 6%,100% 0,100% 94%,0 100%);display:flex;align-items:center;justify-content:center;
+ background:repeating-linear-gradient(100deg,rgba(255,255,255,.07) 0 3cqw,transparent 3cqw 9cqw),radial-gradient(ellipse at 50% 55%,#c8324a 0%,#6a1236 55%,#2a0820 100%);
+ border-top:1.2cqw solid #ffd34d;border-bottom:1.2cqw solid #ffd34d;box-shadow:0 0 6cqw rgba(255,180,60,.5);animation:tcIn .28s cubic-bezier(.2,1.4,.4,1) both}
+#tCut.ku .tcBand{background:repeating-linear-gradient(100deg,rgba(255,255,255,.1) 0 3cqw,transparent 3cqw 9cqw),radial-gradient(ellipse at 50% 55%,#ffcf4a 0%,#e0602a 45%,#5a1020 100%)}
+#tCut .tcBand img{width:94cqw;flex:none;filter:drop-shadow(0 1.4cqw 1.6cqw rgba(0,0,0,.55))}
+#tcTx{position:absolute;left:0;right:0;bottom:27%;white-space:nowrap;text-align:center;font-family:serif;font-weight:900;font-size:11cqw;color:#fff;letter-spacing:.06em;paint-order:stroke fill;
+ -webkit-text-stroke:1.4cqw #5a0f1a;text-shadow:0 1cqw 0 #5a0f1a,0 0 3cqw rgba(255,200,80,.9);animation:tcTx .35s cubic-bezier(.2,1.6,.4,1) both}
+#tCut.ku #tcTx{font-size:8.6cqw;color:#ffe36a;letter-spacing:0}
+@keyframes tcIn{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes tcTx{from{transform:scale(2.2);opacity:0}to{transform:scale(1);opacity:1}}
 </style>
 </head>
 <body>
@@ -1288,7 +1302,7 @@ html,body{overscroll-behavior:none;position:fixed;inset:0;width:100%}
     <div id="pawCut"><div class="hs" id="hsP"></div><div class="hs" id="hsR"></div><span class="lb"></span><b></b></div>
 <div id="gyKaku"><div class="bg"></div><div class="ry"></div><div class="fl"></div><div id="gySp"></div><div class="t1">軍配確定！</div><div class="t2">行司が見とどけた！勝ちが決まったにゃ</div></div>
     <div id="kimaCard"></div>
-    <div id="tachi"><img src="img/tachiai.webp?v=5" alt=""><div>はっけよい！</div></div>
+    <div id="tachi"><img src="img/tachiai.webp?v=5" alt=""><div>はっけよい！</div></div><div id="tCut"><div class="tcBand"><img id="tcImg" alt=""></div><div id="tcTx"></div></div>
   </section>
 
   <!-- 番付表 -->
@@ -2448,8 +2462,8 @@ async function startBout(o){
   $('bCtrl').style.visibility=o.auto?'hidden':'visible';
   show('bout');
   $('bSkip').classList.remove('on');$('bSkip').style.display='';$('bAuto').style.display='';if(!friendMode)$('bStamp').classList.remove('on');
-  await bw(500);if(!BT.fast){$('tachi').classList.add('on');const td=$('tachi').querySelector('div');td.style.animation='none';void td.offsetWidth;td.style.animation='';sfx('don');}
-  await bw(1500);$('tachi').classList.remove('on');$('bout').classList.remove('kaku');if(BT.kaku)await gyojiKaku();BT.busy=false;
+  tcPreload();await bw(500);const _tc=!BT.fast&&!BT.live;if(_tc)await tcMiai();else if(!BT.fast){$('tachi').classList.add('on');const td=$('tachi').querySelector('div');td.style.animation='none';void td.offsetWidth;td.style.animation='';sfx('don');}
+  if(!_tc)await bw(1500);$('tachi').classList.remove('on');$('bout').classList.remove('kaku');if(BT.kaku)await gyojiKaku();BT.busy=false;
   if(o.auto)autoRun();
 }
 // ---- 育ち具合とアドバイス ----
@@ -2507,6 +2521,7 @@ $('bSkip').onclick=e=>{e.stopPropagation();skipBout();};
 $('tachi').onclick=e=>{e.stopPropagation();$('tachi').classList.remove('on');};   // タップは演出を閉じるだけ（スキップは「スキップ」ボタン）
 $('bAuto').onclick=()=>{if(!BT||BT.done||BT.live)return;BT.auto=true;$('bCtrl').style.visibility='hidden';autoRun();};
 async function finish(win){
+  if(!BT.fast&&!BT.live)await tcKumi();
   BT.done=true;if(!friendMode&&BT.day!=='運営テスト')dailyAdd('bout');const R=BT.R||rnd;
   const learned=win?BT.me.c.waza:BT.opp.c.waza;
   let k=kimarite(BT.last,learned,R);let kname;
@@ -3058,11 +3073,12 @@ async function playScripted(o){
   $('iL').innerHTML=infoHTML(o.me.name,o.me.id,o.me.c,stM);$('iR').innerHTML=infoHTML(o.opp.name,o.opp.id,o.opp.c,stO);
   setFighter($('fL'),o.me.id,o.me.c.rank,false);setFighter($('fR'),o.opp.id,o.opp.c.rank,true);
   $('bDay').textContent=o.day;$('bHint').textContent='';$('bLog').textContent='';setGauge(0);$('bCtrl').style.visibility='hidden';show('bout');
-  await bw(500);if(!BT.fast){$('tachi').classList.add('on');sfx('don');}await bw(1500);$('tachi').classList.remove('on');
+  tcPreload();await bw(500);if(!BT.fast)await tcMiai();$('tachi').classList.remove('on');
   let g=0;
   for(const s of o.script.steps){const myA=o.meIsHost?s.a:s.b,opA=o.meIsHost?s.b:s.a;const d=s.d*sgn;g+=d;
     const act=d>0?myA:opA;$('bLog').innerHTML=`<span style="color:#ffb3b3">${ACTN[myA]}</span> vs <span style="color:#b3c8ff">${ACTN[opA]}</span>　${d>0?o.me.name:o.opp.name}が${ACTLINE[act][s.line]}`;
     setGauge(g);sfx('hit');shake('shakeS');pawCut(d>0);await bw(1250);}
+  if(!BT.fast)await tcKumi();
   BT.done=true;const kc=$('kimaCard');kc.innerHTML='';const k=o.script.k;let kname;
   if(k.hi!==undefined){kname=HIWAZA[k.hi];kc.appendChild(hiwEl(k.hi));}else{kname=WAZA[k.w];kc.appendChild(wazaEl(k.w));}
   setGauge(o.meWin?140:-140);await bw(350);kc.classList.add('on');sfx('don');shake('shake');$('bLog').innerHTML=`決まり手は <b style="color:#ffd34d">${kname}</b>`;
@@ -3591,6 +3607,21 @@ function xgZukan(B){const g=document.createElement('div');g.className='grid xgZ'
     c.onclick=()=>{if(own)openDetail(id);else toast(`${w}ガチャで出会える力士だにゃ`);};g.appendChild(c);});
   B.insertAdjacentHTML('beforeend',`<div class="sum">限定力士 ${[101,102,103,104].filter(i=>S.dex[i]).length} / 4<br><span class="small">季節のガチャでしか出会えない力士だにゃ</span></div>`);B.appendChild(g);}
 setInterval(()=>{if(cur==='home'){refreshXgHome();xgOto();}},4000);
+
+
+// ================= 立ち合いカットイン =================
+const TC_MI=['tc_mi1','tc_mi2','tc_mi3','tc_mi4'],TC_KU=['tc_ku1','tc_ku2'];let tcPre=false,tcSkip=false;
+function tcPreload(){if(tcPre)return;tcPre=true;[...TC_MI,...TC_KU].forEach(n=>{const im=new Image();im.src=`img/${n}.webp?v=1`;});}
+async function tcWait(ms){const t0=Date.now();while(Date.now()-t0<ms&&!tcSkip&&!(BT&&BT.fast))await sleep(50);}
+function tcShow(img,tx,ku){const C=$('tCut'),I=$('tcImg'),T=$('tcTx'),B=C.querySelector('.tcBand');const re=el=>{el.style.animation='none';void el.offsetWidth;el.style.animation='';};
+  if(img)I.src=`img/${img}.webp?v=1`;T.textContent=tx;C.className='on'+(ku?' ku':'');if(img)re(B);re(T);}
+const tcPick=a=>a[Math.floor(Math.random()*a.length)];
+// 立ち合い前：見合い
+async function tcMiai(){tcSkip=false;tcShow(tcPick(TC_MI),'見合って…',false);sfx('tap');await tcWait(1200);
+  if(!tcSkip){tcShow(null,'はっけよい！',false);sfx('don');await tcWait(700);}$('tCut').className='';}
+// 勝負が決まる前：組み合い
+async function tcKumi(){tcSkip=false;tcShow(tcPick(TC_KU),'のこった！のこった！',true);sfx('don');shake('shake');await tcWait(1300);$('tCut').className='';}
+$('tCut').addEventListener('click',e=>{e.stopPropagation();tcSkip=true;});
 
 </script>
 </body>
